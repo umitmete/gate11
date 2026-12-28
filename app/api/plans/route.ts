@@ -12,9 +12,7 @@ export async function GET(request: Request) {
         const plans = await getActiveYearlyPlans(courseType || undefined);
         return NextResponse.json(plans, {
             headers: {
-                'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
-                'Pragma': 'no-cache',
-                'Expires': '0',
+                'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300',
             },
         });
     } catch (error) {

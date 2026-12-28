@@ -165,6 +165,24 @@ export async function middleware(req: NextRequest) {
         }
     }
 
+    // 2b. Korumalı Admin ve Öğrenci API Güvenliği
+    const method = req.method.toUpperCase();
+    const isPublicAdminRead =
+        method === 'GET' &&
+        (pathname === '/api/admin/health' || pathname === '/api/admin/package-categories');
+    const isProtectedAdminApi = pathname.startsWith('/api/admin') && !isPublicAdminRead;
+    const isProtectedPlansMutation =
+        (pathname === '/api/plans' || pathname.startsWith('/api/plans/')) && method !== 'GET';
+    const isProtectedRegistrationApi =
+        pathname.startsWith('/api/registrations/') || pathname.startsWith('/api/students/');
+
+    if (isProtectedAdminApi || isProtectedPlansMutation || isProtectedRegistrationApi) {
+        const session = await verifySession(req);
+        if (!session) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        }
+    }
+
     // 3. Giriş Sayfası Kontrolü (Zaten giriş yapmışsa admin'e yönlendir)
     if (pathname === '/login') {
         const session = await verifySession(req);

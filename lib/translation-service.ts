@@ -3,8 +3,17 @@
  * Kurs içeriklerinin otomatik çevirisini yapar.
  */
 
+const translationCache = new Map<string, string>();
+const MAX_TRANSLATION_CACHE_SIZE = 500;
+
 export async function translateText(text: string, targetLang: 'en' | 'tr' | 'ar' | 'fa'): Promise<string> {
     if (!text || text.trim() === '') return text;
+
+    const cacheKey = `${targetLang}:${text}`;
+    const cached = translationCache.get(cacheKey);
+    if (cached !== undefined) {
+        return cached;
+    }
 
     try {
         const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=de&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`);
@@ -19,7 +28,11 @@ export async function translateText(text: string, targetLang: 'en' | 'tr' | 'ar'
         // Google Translate yapısı karmaşık olabilir, tüm parçaları dikkatlice birleştirmeliyiz
         if (data && data[0]) {
             const translatedText = data[0].map((item: any) => item[0]).join('');
-            console.log(`Translated: "${text.substring(0, 20)}..." -> "${translatedText.substring(0, 20)}..." (${targetLang})`);
+            if (translationCache.size >= MAX_TRANSLATION_CACHE_SIZE) {
+                const oldestKey = translationCache.keys().next().value;
+                if (oldestKey !== undefined) translationCache.delete(oldestKey);
+            }
+            translationCache.set(cacheKey, translatedText);
             return translatedText;
         }
 

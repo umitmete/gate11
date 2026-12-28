@@ -56,10 +56,18 @@ export async function GET(request: Request) {
           }
         })
       );
-      return NextResponse.json(translatedSchedules);
+      return NextResponse.json(translatedSchedules, {
+        headers: {
+          'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+        },
+      });
     }
 
-    return NextResponse.json(schedules);
+    return NextResponse.json(schedules, {
+      headers: {
+        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+      },
+    });
   } catch (error) {
     console.error('Error fetching course schedules:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

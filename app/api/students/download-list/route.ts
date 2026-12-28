@@ -11,12 +11,16 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Invalid students' }, { status: 400 });
         }
 
-        const studentIdsStr = studentIds.map(id => `'${id}'`).join(',');
-        const students = await prisma.$queryRawUnsafe(`
-            SELECT * FROM "StudentRegistration" 
-            WHERE id IN (${studentIdsStr})
-            ORDER BY "lastName" ASC
-        `) as any[];
+        const cleanIds = studentIds.filter(
+            (id): id is string => typeof id === 'string' && id.trim().length > 0
+        );
+
+        const students = cleanIds.length > 0
+            ? await prisma.studentRegistration.findMany({
+                  where: { id: { in: cleanIds } },
+                  orderBy: { lastName: 'asc' },
+              })
+            : [];
 
         const pdfBytes = await generateStudentListPDF(groupName, students as any);
 
