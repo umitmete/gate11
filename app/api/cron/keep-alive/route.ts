@@ -2,17 +2,29 @@
 // Vercel Cron Job ile otomatik ping
 
 import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/db';
+
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
-    // Basit health check
     const timestamp = new Date().toISOString();
-    
-    return NextResponse.json({ 
-        status: 'alive',
-        timestamp,
-        message: 'Site aktif ve çalışıyor'
-    });
+    try {
+        await prisma.$queryRaw`SELECT 1`;
+        return NextResponse.json({
+            status: 'alive',
+            db: 'connected',
+            timestamp,
+            message: 'Site ve veritabanı aktif ve çalışıyor',
+        });
+    } catch (error) {
+        console.error('Keep-alive DB ping failed:', error);
+        return NextResponse.json(
+            {
+                status: 'error',
+                db: 'disconnected',
+                timestamp,
+            },
+            { status: 500 }
+        );
+    }
 }
-
-// Bu endpoint'i Vercel Cron ile her 5 dakikada bir çağırabilirsiniz
-// Ama Vercel'de gerek YOK! Sadece ekstra güvence için.

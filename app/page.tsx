@@ -6,7 +6,7 @@ import { getCurrentlyLiveCampaigns } from '@/lib/services/campaign-storage';
 // Served from cache for instant navigation; refreshed every 60s and purged
 // immediately via revalidatePath('/') whenever a campaign is created/updated/deleted.
 // Client-side sync in HomePageClient keeps the campaign popup accurate in between.
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export default async function Home() {
   let activeCampaigns: CampaignData[] = [];
